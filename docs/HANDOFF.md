@@ -56,9 +56,11 @@ and `airkuna/airkuna-web`. Findings and the cross-repo follow-ups are in
   (`#otvoreni-kod` — the four MIT repos + white-label/consulting offer). Both
   cover things that already ship in the app but were absent from the landing.
 - **Fee SSOT**: new `lib/fees.ts`, ported from `mpt-landing/src/lib/market-fees.ts`
-  (Stripe EEA 1.5 % + €0.25; HR bank order €0.25–0.45; Patreon 10 % from the
+  (Stripe EEA 1.5 % + €0.25; HR bank order €0.25–**0.40**; Patreon 10 % from the
   airKUNA SSOT). The landing had been quoting US card rates (2.9 % + €0.30).
-  `transparency.tsx` now derives every number and shows both a €100 and a €2 row.
+  `transparency.tsx` derives every number across €1 / €2 / €10 / €100.
+  Canonical source is the ZEF *Isplativost* analysis — see `docs/EKOSUSTAV.md` §4.1;
+  `mpt-landing` still carries the wrong 0.45 and needs the same fix.
 - **Regulatory framing** aligned with mpt.hr: non-custodial software provider,
   regulated functions performed by Monerium — in the FAQ, terms and footer.
 - **ITalk d.o.o. imprint** in the footer (verbatim from mpt.hr) + a "Product
@@ -70,6 +72,11 @@ and `airkuna/airkuna-web`. Findings and the cross-repo follow-ups are in
 - **`TECH_STACK.md` rewritten** — it still described the Vercel/Docker/Prisma
   stack; now documents static export + Worker + D1 + Resend-over-fetch.
 - Emoji removed (airKUNA brand rule) from footer, OG image, email and README.
+- **Legal research + public page.** `docs/pravni-okvir-primanja-sredstava.md`
+  (who may receive donations in Croatia, with NN citations) and the public
+  `/tko-smije-primati-donacije` page built from it. Drove P1–P3 in the app repo.
+- **`docs/2026-08-08-zamke-i-provjera.md`** — deploy/i18n traps and how to verify
+  a change is actually live.
 
 ## Done — earlier cycles
 
@@ -84,11 +91,10 @@ and `airkuna/airkuna-web`. Findings and the cross-repo follow-ups are in
 ## Open loops / what's missing / next steps
 
 - [ ] **`WAITLIST_NOTIFY_EMAIL` not set** — no admin "new signup" ping. Set with `wrangler secret put WAITLIST_NOTIFY_EMAIL` if wanted.
-- [ ] **App `.env` mismatch** — `/Users/ms/git/pinka-finance/app/.env(.example)` says `app.pinka.finance` but the app is deployed at **pinka.io**. Fix in the app repo (not this one).
 - [ ] **Cross-repo follow-ups** — mpt.hr and airkuna.com/.org still don't link back to pinka.finance, and the app footer has no imprint. Full list in [`EKOSUSTAV.md`](./EKOSUSTAV.md) §3.
 - [ ] **`docs/pinka-x-nogomet.md` is a strategy brief from 2026-06-02** — the football numbers (901 clubs etc.) are still accurate, but the GTM framing predates the app going live.
 - [ ] **Football GTM follow-through** (product, not landing): club onboarding flow in the app, link `gis.domovina.ai /klub/:slug` → pinka campaign, pilot outreach to the 222 full-contact clubs. See `docs/pinka-x-nogomet.md`.
-- [ ] **Branch protection**: `main` requires PRs; pushes this cycle used a bypass (owner rights). Switch to PR flow if desired.
+- [x] **Branch protection**: `main` requires PRs — the 2026-08 cycle used proper PR flow (`feat/*` branch → `gh pr create`), no bypass.
 - [ ] **No analytics** by design (mentioned in privacy). Add opt-in + cookie banner before launch if needed.
 
 ## Known environment notes
