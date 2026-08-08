@@ -110,6 +110,8 @@ worker/index.js                  # CF Worker: assets + /api/* → D1 + Resend em
 d1/schema.sql                    # waitlist_signups + newsletter_signups
 wrangler.toml · public/_headers  # deploy config + headers
 docs/EKOSUSTAV.md                # product-family map + cross-repo consistency rules
+docs/pravni-okvir-primanja-sredstava.md  # who may receive donations in HR, with NN citations
+docs/2026-08-08-zamke-i-provjera.md      # deploy/i18n traps + how to verify a change is live
 docs/pinka-x-nogomet.md          # football vertical strategy brief
 docs/HANDOFF.md                  # this file
 ```

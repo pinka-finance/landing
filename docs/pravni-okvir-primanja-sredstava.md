@@ -379,5 +379,6 @@ Ovo je prijevod pravnog okvira u konkretne stavke za `pinka-finance/app`.
 - [Vodič za crowdfunding, SMART/Zaklada za poticanje partnerstva, ožujak 2017.](https://www.civilnodrustvo-istra.hr/images/uploads/files/Vodic_za_Crowdfunding.pdf) — ⚠️ **zastario** (pred-euro, pred-ECSP, pred-fiskalizacija 2.0); koristan samo kao povijesni prikaz problema isplate fizičkim osobama
 
 **Interno**
+- `pinka-finance/app/docs/2026-08-08-pravni-gate.md` — kako su P1–P3 implementirani i zašto je blokada uska
 - `airkuna-web/research/licence-hanfa-hnb.md` — MiCA/PSD2/CASP/PI licencna analiza
 - `landing/docs/EKOSUSTAV.md` — karta obitelji proizvoda i pravila usklađenosti

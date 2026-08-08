@@ -3,6 +3,10 @@
 > Nastalo iz revizije usklađenosti landing stranica, 8. kolovoza 2026.
 > Ovaj dokument je karta obitelji + **popis izmjena koje još treba napraviti u
 > drugim repozitorijima**. Ovaj ciklus dirao je samo `pinka-finance/landing`.
+>
+> **Vezani dokumenti:** [pravni-okvir-primanja-sredstava.md](./pravni-okvir-primanja-sredstava.md) ·
+> [2026-08-08-zamke-i-provjera.md](./2026-08-08-zamke-i-provjera.md) ·
+> `pinka-finance/app/docs/2026-08-08-pravni-gate.md`
 
 ---
 
