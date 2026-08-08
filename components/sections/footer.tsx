@@ -54,6 +54,7 @@ export function Footer() {
             <FooterCol
               title={t("footer.colResources")}
               links={[
+                { label: t("footer.linkDonations"), href: "/tko-smije-primati-donacije" },
                 { label: t("footer.linkPrivacy"), href: "/privacy" },
                 { label: t("footer.linkTerms"), href: "/terms" },
                 {

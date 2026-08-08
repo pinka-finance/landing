@@ -461,6 +461,7 @@ const hr = {
     linkOpenSource: "Otvoreni kod",
     linkRoadmap: "Plan razvoja",
     linkFaq: "Česta pitanja",
+    linkDonations: "Tko smije primati donacije",
     linkPrivacy: "Privatnost",
     linkTerms: "Uvjeti",
     linkSecurity: "Sigurnost",
@@ -564,6 +565,154 @@ const hr = {
     publicationRequired: "Naziv publikacije je obavezan.",
   },
 
+  donations: {
+    seoTitle: "Tko smije primati donacije u Hrvatskoj",
+    seoDesc:
+      "Udruge, zaklade, fizičke osobe i tvrtke — tko smije prikupljati sredstva, kada treba rješenje, kada račun i kakav je porezni tretman. Pregled s izvorima.",
+    eyebrow: "Pravni okvir",
+    title: "Tko u Hrvatskoj smije primati donacije",
+    intro:
+      "Prikupljanje sredstava u Hrvatskoj nije jednako za sve. Udruga, fizička osoba i tvrtka imaju različita pravila, a jedan zakon izrijekom zabranjuje ono što je drugdje u svijetu uobičajeno. Ovo je pregled koji smo napravili za sebe dok smo gradili pinku — objavljujemo ga jer nam je nedostajao.",
+    updated: "Provjereno 8. kolovoza 2026.",
+    disclaimerTitle: "Ovo nije pravni savjet",
+    disclaimerBody:
+      "Ovo je činjenična podloga s poveznicama na propise, a ne pravni ni porezni savjet. Za konkretnu situaciju pitaj odvjetnika ili poreznog savjetnika. Uz svaku tvrdnju stoji izvor pa možeš provjeriti sam.",
+
+    matrixTitle: "Brzi pregled",
+    matrixIntro:
+      "Presjek onoga tko prima i zašto. Detalji su niže; svaki redak ima svoj odjeljak.",
+    colRecipient: "Primatelj",
+    colPurpose: "Svrha",
+    colAllowed: "Smije?",
+    colNeeds: "Što treba",
+    yes: "da",
+    no: "ne",
+    conditional: "uvjetno",
+    rows: {
+      assocOwn: {
+        recipient: "Udruga ili zaklada",
+        purpose: "vlastita djelatnost — članarine, oprema, obnova, projekti",
+        needs: "statut koji pokriva svrhu, žiroračun organizacije, neprofitno računovodstvo",
+      },
+      assocHum: {
+        recipient: "Udruga ili zaklada",
+        purpose: "humanitarna pomoć, trajno kroz godinu",
+        needs: "status stalnog prikupljača — rješenje nadležnog ureda",
+      },
+      anyAction: {
+        recipient: "Bilo tko",
+        purpose: "humanitarna akcija za određenog korisnika",
+        needs: "rješenje prije početka, zaseban račun, rok do 90 dana, završno izvješće",
+      },
+      selfFamily: {
+        recipient: "Fizička osoba",
+        purpose: "za sebe, partnera ili srodnika do 2. stupnja",
+        needs: "zabranjeno kao humanitarna akcija — vidi objašnjenje niže",
+      },
+      publicAction: {
+        recipient: "Fizička osoba u potrebi",
+        purpose: "vlastite potrebe, osjetljiva skupina",
+        needs: "javno objavljen namjenski račun i dokaziva potrebitost",
+      },
+      health: {
+        recipient: "Fizička osoba",
+        purpose: "zdravstvene potrebe koje osiguranje ne pokriva",
+        needs: "uplata na račun primatelja ili ustanove, uz vjerodostojne isprave",
+      },
+      company: {
+        recipient: "Tvrtka ili obrt",
+        purpose: "podrška poslovanju",
+        needs: "smije, ali je primljeno prihod i oporezuje se",
+      },
+      sponsorship: {
+        recipient: "Bilo tko",
+        purpose: "uz protučinidbu — logo, vidljivost, promidžba",
+        needs: "to je sponzorstvo: račun i PDV",
+      },
+      equity: {
+        recipient: "Bilo tko",
+        purpose: "uz vlasnički udio ili kamatu",
+        needs: "odobrenje HANFA-e (ECSP) — vidi niže",
+      },
+    },
+
+    banTitle: "Zabrana koju većina ne zna",
+    banBody:
+      "Zakon o humanitarnoj pomoći iz 2023. izrijekom zabranjuje fizičkoj osobi da organizira humanitarnu akciju **za sebe, bračnog ili izvanbračnog druga, životnog partnera te srodnika do zaključno drugog stupnja**.",
+    banQuote:
+      "„Fizička osoba ne može biti organizator humanitarne akcije ako prikuplja humanitarnu pomoć za osobne potrebe, potrebe bračnog ili izvanbračnog druga, životnog ili neformalnog životnog partnera, srodnika u ravnoj lozi i srodnika u pobočnoj lozi do zaključno drugog stupnja srodstva.”",
+    banSource: "Zakon o humanitarnoj pomoći, NN 156/23, čl. 23",
+    banConsequence:
+      "Drugim riječima: kampanja „pomozite mi platiti liječenje” koju pokreće sama osoba ili njezin brat **nije dopuštena** kao humanitarna akcija u Hrvatskoj. Prikupljanje bez rješenja kažnjivo je novčano — od 2.650 do 6.630 € za pravnu osobu.",
+    banAlternativesTitle: "Što je onda dopušteno",
+    banAlt1:
+      "**Javno oglašena akcija** — porezni propis priznaje akciju općekorisne svrhe u korist osjetljive skupine, iz koje nedvojbeno proizlazi potrebitost, uz javno objavljen namjenski račun osobe u potrebi. Ne traži rješenje.",
+    banAlt2:
+      "**Zdravstvene potrebe** — darovanja za liječenje koje osiguranje ne pokriva, uz uplatu na račun primatelja ili ustanove.",
+    banAlt3:
+      "**Neka akciju organizira udruga ili osoba izvan tog kruga srodstva**, uz rješenje nadležnog ureda.",
+
+    taxTitle: "Kada je primljeno oporezivo",
+    taxIntro:
+      "Kod fizičke osobe darovanje nije dohodak samo ako je prikupljeno na jedan od priznatih načina. Nije stvar iznosa ni kanala, nego pravne osnove.",
+    taxSafe: "Nije dohodak",
+    taxSafe1: "prikupljeno u **humanitarnoj akciji** po zakonu, dakle uz rješenje",
+    taxSafe2:
+      "prikupljeno u **javno oglašenoj akciji** — općekorisna svrha, osjetljiva skupina, javno objavljen račun",
+    taxSafe3: "**darovanje za zdravstvene potrebe** uz uplatu na račun i uredne isprave",
+    taxRisk: "Postaje oporezivo",
+    taxRisk1: "sve izvan tih osnova",
+    taxRisk2:
+      "**neutrošena sredstva** — ako se prikupljeno ne potroši za navedenu svrhu, višak se smatra oporezivim primitkom",
+    taxSource: "Zakon o porezu na dohodak, čl. 8. st. 1. t. 5.",
+
+    invoiceTitle: "Kada treba izdati račun",
+    invoiceIntro:
+      "Pravilo je jednostavno: **postoji li protučinidba?** Ako podržavatelj za svoj novac nešto dobiva, to više nije donacija.",
+    invoiceCol1: "Donacija",
+    invoiceCol2: "Sponzorstvo",
+    invoiceRow1: "Protučinidba",
+    invoiceRow1a: "nema",
+    invoiceRow1b: "ima — logo, vidljivost, promidžba",
+    invoiceRow2: "Račun",
+    invoiceRow2a: "ne",
+    invoiceRow2b: "obvezno",
+    invoiceRow3: "PDV",
+    invoiceRow3a: "novčana donacija nije predmet PDV-a",
+    invoiceRow3b: "obračunava se",
+    invoiceRow4: "Kod davatelja",
+    invoiceRow4a: "priznato do 2 % prihoda prethodne godine",
+    invoiceRow4b: "trošak promidžbe, bez postotnog ograničenja",
+    invoiceMore:
+      "Isto vrijedi za **nagradni model**: ako podržavatelj dobiva majicu, album ili ulaznicu, to je isporuka uz naknadu — račun, PDV i fiskalizacija.",
+    ticketsNote:
+      "**Ulaznice i PDV.** Prodaja ulaznica je gospodarska djelatnost i za udrugu. Prelaskom 40.000 € godišnjeg prometa nastaje obveza PDV-a, a obveznici PDV-a od 1. siječnja 2026. izdaju i primaju eRačune.",
+
+    equityTitle: "Udjeli i zajmovi su druga priča",
+    equityBody:
+      "Europska uredba o skupnom financiranju **ne primjenjuje se** na donacijski ni nagradni model, ni kad je nositelj projekta potrošač. Ali čim se nudi **vlasnički udio ili kamata**, potrebno je odobrenje HANFA-e. Pinka zato ne posreduje u udjelima ni zajmovima.",
+    equitySource: "Uredba (EU) 2020/1503 · Zakon o provedbi, NN 144/21",
+
+    pinkaTitle: "Kako pinka ovo primjenjuje",
+    pinkaIntro:
+      "Pravila iznad nisu samo tekst — ugrađena su u obrazac za kreiranje kampanje na pinka.io.",
+    pinka1:
+      "**Tip primatelja je prvo pitanje.** Udruga, zaklada, ustanova, fizička osoba ili tvrtka — o tome ovisi cijeli ostatak obrasca.",
+    pinka2:
+      "**Donacija fizičkoj osobi traži pravnu osnovu.** Biraš između javno oglašene akcije, humanitarne akcije uz broj rješenja ili zdravstvenih potreba.",
+    pinka3:
+      "**Prikupljanje za sebe ili blisku obitelj kao humanitarna akcija je blokirano.** Obrazac ne dopušta slanje i objašnjava koje su alternative.",
+    pinka4:
+      "**Kontekstualna upozorenja** — oporezivost donacije tvrtki, obveza računa kod ulaznica, rokovi humanitarne akcije i sudbina neutrošenih sredstava.",
+    pinkaNote:
+      "Pinka je tehnički pružatelj: sredstva nikad ne prolaze kroz nas, nego idu izravno na račun primatelja. Odgovornost za pravnu osnovu i porezni tretman ostaje na organizatoru kampanje.",
+    pinkaCta: "Pokreni kampanju",
+
+    sourcesTitle: "Izvori",
+    sourcesNote:
+      "Sve tvrdnje na ovoj stranici provjerene su na primarnim izvorima. Puna interna analiza, s dodatnim detaljima i otvorenim pitanjima, javna je u repozitoriju.",
+    sourceRepo: "Pogledaj punu analizu u repozitoriju",
+  },
   legal: {
     backHome: "← Nazad na početnu",
     updated: "Zadnje ažuriranje: 8. kolovoza 2026.",
@@ -1075,6 +1224,7 @@ const en: Messages = {
     linkOpenSource: "Open source",
     linkRoadmap: "Roadmap",
     linkFaq: "FAQ",
+    linkDonations: "Who may receive donations",
     linkPrivacy: "Privacy",
     linkTerms: "Terms",
     linkSecurity: "Security",
@@ -1178,6 +1328,154 @@ const en: Messages = {
     publicationRequired: "A publication name is required.",
   },
 
+  donations: {
+    seoTitle: "Who may receive donations in Croatia",
+    seoDesc:
+      "Associations, foundations, individuals and companies — who may collect funds, when a permit is required, when an invoice is required, and how it is taxed. An overview with sources.",
+    eyebrow: "Legal framework",
+    title: "Who may receive donations in Croatia",
+    intro:
+      "Fundraising in Croatia is not the same for everyone. Associations, individuals and companies each follow different rules, and one law expressly forbids something that is routine elsewhere in the world. This is the overview we put together for ourselves while building pinka — we are publishing it because we could not find one.",
+    updated: "Verified 8 August 2026.",
+    disclaimerTitle: "This is not legal advice",
+    disclaimerBody:
+      "This is a factual overview with links to the legislation, not legal or tax advice. For your specific situation, ask a lawyer or a tax adviser. Every claim carries its source so you can check it yourself.",
+
+    matrixTitle: "Quick overview",
+    matrixIntro:
+      "A cross-section of who receives and why. Details follow below; each row has its own section.",
+    colRecipient: "Recipient",
+    colPurpose: "Purpose",
+    colAllowed: "Allowed?",
+    colNeeds: "What it takes",
+    yes: "yes",
+    no: "no",
+    conditional: "conditional",
+    rows: {
+      assocOwn: {
+        recipient: "Association or foundation",
+        purpose: "its own activity — fees, equipment, renovation, projects",
+        needs: "a statute covering the purpose, the organisation's account, non-profit accounting",
+      },
+      assocHum: {
+        recipient: "Association or foundation",
+        purpose: "humanitarian aid, continuously through the year",
+        needs: "permanent-collector status — a decision from the competent office",
+      },
+      anyAction: {
+        recipient: "Anyone",
+        purpose: "a humanitarian action for a specific beneficiary",
+        needs: "a permit before starting, a separate account, max 90 days, a final report",
+      },
+      selfFamily: {
+        recipient: "A natural person",
+        purpose: "for themselves, a partner or a relative to the 2nd degree",
+        needs: "forbidden as a humanitarian action — see the explanation below",
+      },
+      publicAction: {
+        recipient: "A person in need",
+        purpose: "their own needs, a vulnerable group",
+        needs: "a publicly published dedicated account and demonstrable need",
+      },
+      health: {
+        recipient: "A natural person",
+        purpose: "health needs not covered by insurance",
+        needs: "payment to the recipient's or the institution's account, with documentation",
+      },
+      company: {
+        recipient: "A company or sole trader",
+        purpose: "support for the business",
+        needs: "allowed, but what is received is revenue and is taxed",
+      },
+      sponsorship: {
+        recipient: "Anyone",
+        purpose: "in exchange for something — logo, visibility, promotion",
+        needs: "that is sponsorship: invoice and VAT",
+      },
+      equity: {
+        recipient: "Anyone",
+        purpose: "in exchange for an ownership stake or interest",
+        needs: "HANFA authorisation (ECSP) — see below",
+      },
+    },
+
+    banTitle: "The prohibition most people don't know about",
+    banBody:
+      "The 2023 Humanitarian Aid Act expressly forbids a natural person from organising a humanitarian action **for themselves, a spouse or partner, or a relative up to and including the second degree**.",
+    banQuote:
+      "\u201cA natural person may not be the organiser of a humanitarian action if they are collecting humanitarian aid for their own needs, the needs of a spouse or common-law partner, a life or informal life partner, a relative in the direct line or a relative in the collateral line up to and including the second degree of kinship.\u201d",
+    banSource: "Humanitarian Aid Act, NN 156/23, art. 23",
+    banConsequence:
+      "In other words: a \u201chelp me pay for my treatment\u201d campaign run by the person themselves or by their sibling is **not permitted** as a humanitarian action in Croatia. Collecting without a permit carries a fine — from €2,650 to €6,630 for a legal entity.",
+    banAlternativesTitle: "What is permitted instead",
+    banAlt1:
+      "**A publicly announced action** — tax law recognises an action serving a public-benefit purpose for a vulnerable group, where the need is unambiguous, with the dedicated account of the person in need publicly published. No permit required.",
+    banAlt2:
+      "**Health needs** — donations for treatment insurance does not cover, paid to the recipient's or the institution's account.",
+    banAlt3:
+      "**Have an association or someone outside that family circle organise the action**, with a permit from the competent office.",
+
+    taxTitle: "When what is received becomes taxable",
+    taxIntro:
+      "For a natural person, a donation is not income only if it was collected in one of the recognised ways. It is not about the amount or the channel, but the legal basis.",
+    taxSafe: "Not income",
+    taxSafe1: "collected in a **humanitarian action** under the law, i.e. with a permit",
+    taxSafe2:
+      "collected in a **publicly announced action** — public-benefit purpose, vulnerable group, publicly published account",
+    taxSafe3: "a **donation for health needs**, paid to the account with proper documentation",
+    taxRisk: "Becomes taxable",
+    taxRisk1: "anything outside those bases",
+    taxRisk2:
+      "**unspent funds** — if what was collected is not spent on the stated purpose, the surplus counts as taxable income",
+    taxSource: "Income Tax Act, art. 8 para. 1 point 5",
+
+    invoiceTitle: "When an invoice is required",
+    invoiceIntro:
+      "The rule is simple: **is there something in return?** If the supporter gets something for their money, it is no longer a donation.",
+    invoiceCol1: "Donation",
+    invoiceCol2: "Sponsorship",
+    invoiceRow1: "Consideration",
+    invoiceRow1a: "none",
+    invoiceRow1b: "yes — logo, visibility, promotion",
+    invoiceRow2: "Invoice",
+    invoiceRow2a: "no",
+    invoiceRow2b: "mandatory",
+    invoiceRow3: "VAT",
+    invoiceRow3a: "a cash donation is outside VAT",
+    invoiceRow3b: "charged",
+    invoiceRow4: "For the giver",
+    invoiceRow4a: "deductible up to 2 % of prior-year revenue",
+    invoiceRow4b: "a promotion cost, with no percentage cap",
+    invoiceMore:
+      "The same applies to the **reward model**: if the supporter receives a shirt, an album or a ticket, that is a supply for consideration — invoice, VAT and fiscalisation.",
+    ticketsNote:
+      "**Tickets and VAT.** Selling tickets is an economic activity, including for an association. Above €40,000 of annual turnover VAT registration follows, and from 1 January 2026 VAT payers issue and receive e-invoices.",
+
+    equityTitle: "Stakes and loans are a different story",
+    equityBody:
+      "The European crowdfunding regulation **does not apply** to the donation or reward model, nor where the project owner is a consumer. But as soon as an **ownership stake or interest** is offered, HANFA authorisation is required. That is why pinka does not intermediate in stakes or loans.",
+    equitySource: "Regulation (EU) 2020/1503 · Croatian implementing act, NN 144/21",
+
+    pinkaTitle: "How pinka applies this",
+    pinkaIntro:
+      "The rules above are not just text — they are built into the campaign creation form on pinka.io.",
+    pinka1:
+      "**Recipient type is the first question.** Association, foundation, institution, natural person or company — the rest of the form follows from it.",
+    pinka2:
+      "**A donation to a natural person requires a legal basis.** You choose between a publicly announced action, a humanitarian action with a permit reference, or health needs.",
+    pinka3:
+      "**Collecting for yourself or close family as a humanitarian action is blocked.** The form refuses to submit and explains the alternatives.",
+    pinka4:
+      "**Contextual warnings** — taxability of a donation to a company, the invoice obligation for tickets, humanitarian action deadlines, and what happens to unspent funds.",
+    pinkaNote:
+      "Pinka is a technical provider: funds never pass through us, they go straight to the recipient's account. Responsibility for the legal basis and the tax treatment stays with the campaign organiser.",
+    pinkaCta: "Start a campaign",
+
+    sourcesTitle: "Sources",
+    sourcesNote:
+      "Every claim on this page was checked against primary sources. The full internal analysis, with further detail and open questions, is public in the repository.",
+    sourceRepo: "See the full analysis in the repository",
+  },
   legal: {
     backHome: "← Back home",
     updated: "Last updated: 8 August 2026.",
