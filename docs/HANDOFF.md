@@ -1,14 +1,22 @@
 # pinka.finance landing — handoff / status
 
-> Snapshot for picking work back up after a context reset. Last updated: 2026-06-02.
+> Snapshot for picking work back up after a context reset. Last updated: 2026-08-08.
 
 ## What this repo is
 
-Marketing **landing page** for **pinka.finance** — a Croatian **onchain group-funding / crowdfunding** platform (donacije, crowdfunding, ulaznice, soft tokenizacija, nekretnine) on the SEPA Instant → Monerium EURe → Gnosis/Safe rail. Pre-launch, waitlist-oriented. Croatian copy.
+Marketing **landing page** for **pinka.finance** — a Croatian **onchain group-funding / crowdfunding** platform (donacije, crowdfunding, ulaznice, soft tokenizacija, nekretnine) on the SEPA Instant → Monerium EURe → Gnosis/Safe rail. HR/EN bilingual, Croatian is the source of truth.
+
+**The product is LIVE.** As of the 2026-08 cycle the landing no longer sells a
+pre-launch: the primary CTA opens the app, and the waitlist has become a
+hands-on **pilot programme** for clubs and associations.
 
 **Two separate properties** (don't confuse them):
 - **pinka.finance** → this landing (this repo).
 - **pinka.io** → the actual app (source: `/Users/ms/git/pinka-finance/app`), live. Any "open the app" link goes to https://pinka.io. (The app's own `.env` still says `app.pinka.finance`, which does NOT resolve — stale; the real deploy is pinka.io.)
+
+Pinka is a product of **ITalk d.o.o.**, the same entity behind mpt.hr and
+airkuna.com. See [`EKOSUSTAV.md`](./EKOSUSTAV.md) for the family map, the
+cross-repo consistency rules and the still-open work in the *other* repos.
 
 ## Architecture & hosting
 
@@ -29,7 +37,41 @@ npm run cf:d1:init   # apply d1/schema.sql (one-time)
 npx wrangler dev
 ```
 
-## Done this cycle
+## Done — 2026-08 cycle (ecosystem alignment)
+
+Driven by a systematic audit against `pinka-finance/app`, `domovinatv/mpt-landing`
+and `airkuna/airkuna-web`. Findings and the cross-repo follow-ups are in
+[`EKOSUSTAV.md`](./EKOSUSTAV.md).
+
+- **Pre-launch → live.** Hero badge, CTA (`pinka.io/dashboard/new`), nav button,
+  OG image, layout metadata, FAQ "when do you launch", terms "this is a
+  pre-launch page", README badge — all rewritten. No expired quarter dates left.
+- **Roadmap restructured** to Shipped / Under way / Next (`live`, `identity`,
+  `pilot`, `api`, `beyond`) with a `done` state in `roadmap.tsx`.
+- **Waitlist → pilot programme.** Section copy, dialog, submit button, success
+  message and the Worker confirmation email now say "we'll set your first
+  campaign up with you", not "we'll email you at launch".
+- **Two new sections**: `verified.tsx` (`#provjereno` — Certilia eID gate,
+  double-verified payments, Gnosisscan, non-custody) and `open-source.tsx`
+  (`#otvoreni-kod` — the four MIT repos + white-label/consulting offer). Both
+  cover things that already ship in the app but were absent from the landing.
+- **Fee SSOT**: new `lib/fees.ts`, ported from `mpt-landing/src/lib/market-fees.ts`
+  (Stripe EEA 1.5 % + €0.25; HR bank order €0.25–0.45; Patreon 10 % from the
+  airKUNA SSOT). The landing had been quoting US card rates (2.9 % + €0.30).
+  `transparency.tsx` now derives every number and shows both a €100 and a €2 row.
+- **Regulatory framing** aligned with mpt.hr: non-custodial software provider,
+  regulated functions performed by Monerium — in the FAQ, terms and footer.
+- **ITalk d.o.o. imprint** in the footer (verbatim from mpt.hr) + a "Product
+  family" column linking mpt.hr / airkuna.com / airkuna.org / domovina.ai /
+  italk.hr. Privacy policy now names ITalk as the controller instead of "an
+  entity will be registered before launch".
+- **`built-on.tsx`** extended from 3 to 6 cards: MPT rail, DOMOVINA wallet and
+  Certilia eID alongside Monerium/Safe/Gnosis.
+- **`TECH_STACK.md` rewritten** — it still described the Vercel/Docker/Prisma
+  stack; now documents static export + Worker + D1 + Resend-over-fetch.
+- Emoji removed (airKUNA brand rule) from footer, OG image, email and README.
+
+## Done — earlier cycles
 
 - Repositioned all copy from podcast-donations → **general onchain crowdfunding**; Croatian grammar/spelling cleaned, anglicisms reduced. Sections, metadata, OG image, email, privacy/terms, waitlist roles/fields.
 - Converted to **static export + Worker/D1**; removed Vercel/Docker/Prisma; README + `.env.example` rewritten.
@@ -42,8 +84,9 @@ npx wrangler dev
 ## Open loops / what's missing / next steps
 
 - [ ] **`WAITLIST_NOTIFY_EMAIL` not set** — no admin "new signup" ping. Set with `wrangler secret put WAITLIST_NOTIFY_EMAIL` if wanted.
-- [ ] **`TECH_STACK.md` is stale** — still describes the old Vercel/Docker/Prisma standalone stack. Update to match the static-export + CF Worker/D1 reality, or delete.
 - [ ] **App `.env` mismatch** — `/Users/ms/git/pinka-finance/app/.env(.example)` says `app.pinka.finance` but the app is deployed at **pinka.io**. Fix in the app repo (not this one).
+- [ ] **Cross-repo follow-ups** — mpt.hr and airkuna.com/.org still don't link back to pinka.finance, and the app footer has no imprint. Full list in [`EKOSUSTAV.md`](./EKOSUSTAV.md) §3.
+- [ ] **`docs/pinka-x-nogomet.md` is a strategy brief from 2026-06-02** — the football numbers (901 clubs etc.) are still accurate, but the GTM framing predates the app going live.
 - [ ] **Football GTM follow-through** (product, not landing): club onboarding flow in the app, link `gis.domovina.ai /klub/:slug` → pinka campaign, pilot outreach to the 222 full-contact clubs. See `docs/pinka-x-nogomet.md`.
 - [ ] **Branch protection**: `main` requires PRs; pushes this cycle used a bypass (owner rights). Switch to PR flow if desired.
 - [ ] **No analytics** by design (mentioned in privacy). Add opt-in + cookie banner before launch if needed.
@@ -57,12 +100,16 @@ npx wrangler dev
 
 ```
 app/page.tsx                     # section composition
-components/sections/*.tsx        # hero, problem, how-it-works, football, built-on,
-                                 # transparency, roadmap, team, faq, waitlist-section, footer
+components/sections/*.tsx        # hero, problem, how-it-works, podcast, football,
+                                 # built-on, verified, transparency, open-source,
+                                 # roadmap, team, faq, waitlist-section, footer
 components/waitlist/*            # form (zod) + dialog
-worker/index.js                  # CF Worker: assets + /api/* → D1
+lib/i18n/messages.ts             # ALL copy — HR is source of truth, EN typed against it
+lib/fees.ts                      # SSOT for every fee number quoted in copy
+worker/index.js                  # CF Worker: assets + /api/* → D1 + Resend email
 d1/schema.sql                    # waitlist_signups + newsletter_signups
 wrangler.toml · public/_headers  # deploy config + headers
+docs/EKOSUSTAV.md                # product-family map + cross-repo consistency rules
 docs/pinka-x-nogomet.md          # football vertical strategy brief
 docs/HANDOFF.md                  # this file
 ```

@@ -5,7 +5,9 @@ import { HowItWorks } from "@/components/sections/how-it-works";
 import { Football } from "@/components/sections/football";
 import { Podcast } from "@/components/sections/podcast";
 import { BuiltOn } from "@/components/sections/built-on";
+import { Verified } from "@/components/sections/verified";
 import { Transparency } from "@/components/sections/transparency";
+import { OpenSource } from "@/components/sections/open-source";
 import { Roadmap } from "@/components/sections/roadmap";
 import { Team } from "@/components/sections/team";
 import { FAQ } from "@/components/sections/faq";
@@ -23,7 +25,9 @@ export default function HomePage() {
         <Podcast />
         <Football />
         <BuiltOn />
+        <Verified />
         <Transparency />
+        <OpenSource />
         <Roadmap />
         <Team />
         <FAQ />

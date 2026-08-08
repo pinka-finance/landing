@@ -58,7 +58,9 @@ export function Team() {
                   <p className="mt-0.5 text-sm text-inkSoft">
                     {t("team.hiringBody")}
                     <a
-                      href="mailto:hello@pinka.finance?subject=Pinka%20%E2%80%94%20Razvojna%20uloga"
+                      href="https://github.com/pinka-finance"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-coral underline-offset-2 hover:underline"
                     >
                       {t("team.hiringLink")}

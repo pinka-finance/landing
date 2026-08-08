@@ -75,7 +75,7 @@ export default function OpenGraphImage() {
               fontWeight: 600,
             }}
           >
-            Pre-launch · Pilot Q3 2026
+            Aplikacija je živa · pinka.io
           </div>
 
           <div
@@ -129,7 +129,7 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex" }}>pinka.finance</div>
-          <div style={{ display: "flex" }}>Made in Croatia 🇭🇷</div>
+          <div style={{ display: "flex" }}>ITalk d.o.o. · Zagreb</div>
         </div>
       </div>
     ),

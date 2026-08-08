@@ -1,13 +1,19 @@
 "use client";
 
-import { ShieldCheck, Lock, Network } from "lucide-react";
+import { ShieldCheck, Lock, Network, Route, Wallet, IdCard } from "lucide-react";
 import { SectionReveal } from "@/components/section-reveal";
 import { useI18n } from "@/lib/i18n";
 
+// The first three are third-party protocols; the last three are the rail and
+// identity layer we run ourselves (mpt.hr / DOMOVINA / Certilia), which the app
+// already uses in production.
 const partners = [
   { name: "Monerium", icon: ShieldCheck, key: "monerium", href: "https://monerium.com" },
   { name: "Safe", icon: Lock, key: "safe", href: "https://safe.global" },
   { name: "Gnosis Chain", icon: Network, key: "gnosis", href: "https://www.gnosis.io" },
+  { name: "MPT", icon: Route, key: "mpt", href: "https://mpt.hr" },
+  { name: "DOMOVINA wallet", icon: Wallet, key: "wallet", href: "https://wallet.domovina.ai" },
+  { name: "Certilia eID", icon: IdCard, key: "certilia", href: "https://pinka.io/kako-radi" },
 ] as const;
 
 export function BuiltOn() {
