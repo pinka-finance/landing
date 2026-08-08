@@ -114,12 +114,23 @@ flowchart TB
 
 ### 3.3 `pinka-finance/app` (pinka.io)
 
-- [ ] **`.env` / `.env.example` govore `app.pinka.finance`**, a deploy je
-      `pinka.io`. Ta domena ne rezolvira — ispraviti.
-- [ ] **Footer nema impresum.** Landing ga sad ima; app bi trebao nositi isti
-      ITalk blok radi konzistentnosti (i zato što je to transakcijska površina).
-- [ ] **`kako-radi` popis repoa** i `landing/components/sections/open-source.tsx`
-      moraju ostati sinkronizirani — isti četiri repoa, isti opisi.
+**Riješeno 2026-08-08** na grani `feat/uskladi-s-landingom`:
+
+- [x] **Footer nosi ITalk impresum i non-custodial napomenu.** App nema vlastite
+      legal stranice, pa privatnost i uvjeti vode na pinka.finance (isti subjekt).
+- [x] **Stupac „Obitelj proizvoda"** u footeru — pinka.finance, mpt.hr,
+      airkuna.com, domovina.ai.
+- [x] **`.env.example`** ispravljen na `https://pinka.io`. *Ispravak ranije
+      tvrdnje: `.env.production.local` (stvarni build) **već je bio ispravan** —
+      stale je bio samo tracked predložak, dakle problem je bio dokumentacijski,
+      ne produkcijski.*
+- [x] **`kako-radi` popis repoa** usklađen s `open-source.tsx` (MVP ugovori
+      označeni kao neauditirani na oba mjesta).
+
+Otvoreno:
+
+- [ ] **App nema vlastite `/privacy` i `/terms`.** Trenutno posuđuje landingove.
+      Za transakcijsku površinu s KYC-om to bi trebao pogledati pravnik.
 - [ ] Sigurnosni nalazi iz `docs/SECURITY-FINDINGS.md` (A1 CSP, A2 wallet SDK,
       A3 dw_account nonce) i dalje su otvoreni — nisu dio ove revizije, ali su
       relevantniji sad kad landing aktivno šalje promet na app.
