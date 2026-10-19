@@ -1,10 +1,10 @@
 # pinka.finance — landing
 
-> Pre-launch landing page for **pinka.finance** — a Croatian onchain group-funding (crowdfunding) platform built on Monerium EURe, Safe and SEPA Instant.
+> Marketing landing page for **pinka.finance** — a Croatian onchain group-funding (crowdfunding) platform built on Monerium EURe, Safe and SEPA Instant. The product itself is live at **[pinka.io](https://pinka.io)**.
 
-[![Status: Pre-launch](https://img.shields.io/badge/status-pre--launch-orange)](#)
+[![Status: Live](https://img.shields.io/badge/status-live-brightgreen)](https://pinka.io)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Made in Croatia](https://img.shields.io/badge/made%20in-Croatia%20%F0%9F%87%AD%F0%9F%87%B7-red)](#)
+[![Made in Croatia](https://img.shields.io/badge/made%20in-Croatia-red)](#)
 
 ## Domains — read this first
 
@@ -30,10 +30,22 @@ The platform sustains itself through optional supporter tips (Zeffy-style), not 
 - **[Monerium](https://monerium.com)** — MiCA-licensed e-money institution issuing EURe
 - **[Safe](https://safe.global)** — industry-standard multisig for treasury security
 - **[Gnosis Chain](https://www.gnosis.io)** — EVM settlement layer optimized for EURe
+- **[MPT](https://mpt.hr)** — the bank-to-chain payment rail the app runs on in production
+- **DOMOVINA wallet** (`wallet.domovina.ai`) — passkey wallet holding each campaign's Safe
+- **Certilia eID** — Croatian e-Osobna sign-in; gates campaign creation and marks verified payments
 
 ## Status
 
-🚧 **Pre-launch.** This repository hosts the landing page only. Public launch and pilot cohort target Q3 2026.
+**Live.** The app is public at [pinka.io](https://pinka.io) — campaigns, SEPA and on-chain
+payments, eID verification and payouts all run in production. This repository hosts the
+marketing landing page, which is also the entry point to the hands-on **pilot programme**
+for clubs and associations.
+
+Pinka is a product of **ITalk d.o.o.** (Zagreb, OIB 54872935051) — the same company behind
+[mpt.hr](https://mpt.hr) and [airkuna.com](https://airkuna.com). Pinka is **not** a licensed
+payment service: ITalk is a non-custodial software provider, campaign funds live in the
+organizer's own Safe, and the regulated functions (e-money issuance, KYC) are performed by
+Monerium. See [`docs/EKOSUSTAV.md`](./docs/EKOSUSTAV.md) for how the properties fit together.
 
 ## Stack
 

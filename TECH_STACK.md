@@ -19,25 +19,27 @@ Izolirani tehnički blueprint korišten za `pinka.finance` landing. Cilj: replic
 | Primitives (a11y) | Radix UI (`accordion`, `checkbox`, `dialog`, `label`, `radio-group`, `select`, `slot`) | `^1.x / ^2.x` |
 | Variant API | `class-variance-authority` + `clsx` + `tailwind-merge` | `^0.7 / ^2.1 / ^2.5` |
 | Forms | `react-hook-form` + `@hookform/resolvers` | `^7.53 / ^3.9` |
-| Validation | `zod` (shared client+server) | `^3.23` |
-| ORM | Prisma + `@prisma/client` | `^5.22` |
-| DB | PostgreSQL 16 (Alpine) | u Dockeru / Neon / Supabase |
-| Transactional email | `resend` | `^4.0` |
+| Validation | `zod` (klijent) + ručna validacija u Workeru | `^3.23` |
+| i18n | vlastiti klijentski katalog (`lib/i18n`), HR izvor istine | — |
+| Hosting | Cloudflare Workers + Static Assets | `wrangler ^4.96` |
+| DB | Cloudflare **D1** (SQLite) | binding `DB` |
+| Transactional email | Resend preko `fetch` iz Workera | REST API |
 | Build/lint | `eslint`, `eslint-config-next` | `^8.57 / ^14.2` |
-| Deploy A | Vercel (region `fra1`) | — |
-| Deploy B | Docker (multi-stage, multi-arch) → Coolify / Dokploy / plain compose | — |
+
+> **Nema Prisme, Postgresa, Vercela ni Dockera.** Landing je čisti statički export;
+> jedini runtime je Worker. Ranije verzije ovog dokumenta opisivale su
+> Vercel/Docker/Prisma stack — to više ne vrijedi.
 
 NPM scripts (`package.json`):
 ```json
 {
   "dev": "next dev",
-  "build": "prisma generate && next build",
-  "start": "next start",
+  "build": "next build",
+  "start": "npx serve out",
   "lint": "next lint",
   "typecheck": "tsc --noEmit",
-  "db:push": "prisma db push",
-  "db:studio": "prisma studio",
-  "postinstall": "prisma generate"
+  "cf:d1:init": "wrangler d1 execute pinka-landing --remote --file=./d1/schema.sql",
+  "cf:deploy": "npm run build && wrangler deploy"
 }
 ```
 
@@ -47,9 +49,6 @@ NPM scripts (`package.json`):
 
 ```
 app/
-  api/
-    waitlist/route.ts         # segmented signup (POST, runtime=nodejs, force-dynamic)
-    newsletter/route.ts       # footer email capture
   privacy/page.tsx
   terms/page.tsx
   globals.css                 # @tailwind + custom @layer base & components
@@ -62,17 +61,11 @@ app/
 
 components/
   sections/                   # 1 file per landing section
-    navigation.tsx
-    hero.tsx
-    problem.tsx
-    how-it-works.tsx
-    built-on.tsx
-    transparency.tsx
-    roadmap.tsx
-    team.tsx
-    faq.tsx
-    waitlist-section.tsx
-    footer.tsx
+    navigation.tsx hero.tsx problem.tsx how-it-works.tsx
+    podcast.tsx football.tsx           # vertical examples
+    built-on.tsx verified.tsx          # infrastructure + eID/on-chain trust
+    transparency.tsx open-source.tsx   # fee model + MIT/white-label
+    roadmap.tsx team.tsx faq.tsx waitlist-section.tsx footer.tsx
   waitlist/
     waitlist-form.tsx         # react-hook-form + zodResolver, discriminated union by role
     waitlist-dialog.tsx       # Radix Dialog wrapper
@@ -80,30 +73,32 @@ components/
     accordion.tsx button.tsx checkbox.tsx dialog.tsx
     input.tsx label.tsx radio-group.tsx select.tsx textarea.tsx
   logo.tsx
+  language-switcher.tsx       # HR/EN toggle
+  seo-sync.tsx                # rewrites title/description/OG + hreflang per locale
   motion-provider.tsx         # <MotionConfig reducedMotion="user">
   section-reveal.tsx          # scroll-reveal wrapper around motion.div
   phone-mockup.tsx            # animated hero device
 
 lib/
-  db.ts                       # PrismaClient singleton (globalThis pattern)
-  email.ts                    # Resend wrapper + HTML template + dev stdout fallback
-  waitlist-schema.ts          # zod discriminatedUnion(role) — shared client+server
+  i18n/index.tsx              # I18nProvider / useI18n / t() / <Rich> + CLDR plurals
+  i18n/messages.ts            # HR = source of truth, EN typed against it
+  fees.ts                     # SSOT for every fee number quoted in copy
+  waitlist-schema.ts          # zod discriminatedUnion(role), make*Schema(t) factories
   utils.ts                    # cn() = twMerge(clsx(...))
 
-prisma/
-  schema.prisma               # Postgres + binaryTargets za Alpine + ARM64
+worker/
+  index.js                    # serves out/ + POST /api/waitlist, /api/newsletter → D1
 
-docker/
-  entrypoint.sh               # prisma db push --skip-generate, then node server.js
+d1/
+  schema.sql                  # waitlist_signups + newsletter_signups
 
-Dockerfile                    # multi-stage: base → deps → builder → runner
-docker-compose.yml            # postgres + web, healthchecks
-vercel.json                   # framework: nextjs, regions: ["fra1"]
-next.config.mjs               # output: "standalone", headers(), optimizePackageImports
+wrangler.toml                 # assets binding, route, D1 binding, observability
+public/_headers               # security headers + PNG MIME for /icon, /opengraph-image
+next.config.mjs               # output: "export", optimizePackageImports
 tailwind.config.ts            # full design tokens (boje, fontovi, shadows, animacije)
 postcss.config.mjs            # tailwindcss + autoprefixer
 tsconfig.json                 # strict + bundler resolution + "@/*" alias
-.env.example                  # sve env varijable s komentarima
+.env.example                  # samo NEXT_PUBLIC_SITE_URL — tajne su Worker secrets
 .nvmrc                        # 20
 ```
 
@@ -113,27 +108,34 @@ tsconfig.json                 # strict + bundler resolution + "@/*" alias
 
 ```js
 const nextConfig = {
+  output: "export",                 // → ./out, served by Workers Static Assets
   reactStrictMode: true,
   poweredByHeader: false,
-  compress: true,
-  output: "standalone",                          // za slim Docker image (server.js bundle)
+  images: { unoptimized: true },    // no Image Optimization server in a static export
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
-  async headers() {
-    return [{
-      source: "/(.*)",
-      headers: [
-        { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "X-Frame-Options", value: "DENY" },
-        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        { key: "X-DNS-Prefetch-Control", value: "on" },
-        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
-      ],
-    }];
-  },
 };
+```
+
+**Security headeri NE idu u `next.config.mjs`** — `headers()` se ne primjenjuje na
+statički export. Žive u `public/_headers` (kopira se u `out/`, Workers Static Assets
+ga čita):
+
+```
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-DNS-Prefetch-Control: on
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
+
+# Next metadata images export to extensionless paths — set MIME explicitly.
+/icon
+  Content-Type: image/png
+/opengraph-image
+  Content-Type: image/png
 ```
 
 `tsconfig.json` ključne opcije:
@@ -256,127 +258,139 @@ export const waitlistSchema = z.discriminatedUnion("role", [
 ]);
 ```
 
+Poruke o greškama su lokalizirane preko `make*Schema(t)` factoryja — schema se
+gradi iz `t()` funkcije, pa validacija govori jezikom koji je korisnik odabrao.
+
 Klijent (`components/waitlist/waitlist-form.tsx`):
 ```ts
-const form = useForm<WaitlistInput>({ resolver: zodResolver(waitlistSchema), ... });
+const form = useForm<WaitlistInput>({ resolver: zodResolver(makeWaitlistSchema(t)), ... });
 ```
 
-Server (`app/api/waitlist/route.ts`):
-- `runtime = "nodejs"`, `dynamic = "force-dynamic"`
-- `safeParse` payload → 400 s prvom porukom iz `error.issues`
-- `prisma.waitlistSignup.upsert({ where: { email }, create, update })` (idempotent na re-submit)
-- IP hashing: `sha256(req.headers["x-forwarded-for"].split(",")[0]).slice(0,32)` — pohrani hash, ne raw IP
+Server (`worker/index.js`, `POST /api/waitlist`) — ručna validacija, bez zoda:
+- provjera oblika e-maila, dozvoljenog `role`, duljina polja → 400 s porukom
+- `INSERT ... ON CONFLICT(email) DO UPDATE` u D1 (idempotentno na re-submit)
+- IP hashing: `sha256(x-forwarded-for[0] ?? CF-Connecting-IP).slice(0, 32)` — pohrani hash, ne raw IP
 - UA cap na 1000 chars
 - Confirmation email best-effort (try/catch — ne ruši request ako Resend padne)
 - Optional admin notify preko `WAITLIST_NOTIFY_EMAIL`
 
 ---
 
-## 9. Database (Prisma + Postgres)
+## 9. Database (Cloudflare D1)
 
-```prisma
-generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = [
-    "native",
-    "linux-musl-arm64-openssl-3.0.x",   // Alpine ARM64 (Oracle Ampere, ARM Coolify)
-    "linux-musl-openssl-3.0.x"          // Alpine x86_64
-  ]
-}
-datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+D1 je SQLite; nema ORM-a i nema migration alata — schema je jedan `.sql` fajl
+koji se primjenjuje jednom:
+
+```sql
+CREATE TABLE IF NOT EXISTS waitlist_signups (
+  email       TEXT PRIMARY KEY,
+  name        TEXT,
+  role        TEXT NOT NULL,
+  source      TEXT,
+  details     TEXT,            -- JSON blob of role-specific fields
+  ip_hash     TEXT,
+  user_agent  TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS newsletter_signups (
+  email TEXT PRIMARY KEY, ip_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 ```
 
-`lib/db.ts` — **PrismaClient singleton** preko `globalThis` (sprječava connection pool leak u dev hot-reloadu):
-```ts
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({
-  log: process.env.NODE_ENV === "development" ? ["warn","error"] : ["error"],
+```bash
+npm run cf:d1:init   # wrangler d1 execute pinka-landing --remote --file=./d1/schema.sql
+```
+
+Strategija je ista kao prije: **lagana auditing polja** (`ip_hash` = sha-256, ne
+sirovi IP; `user_agent`, `source`, `created_at`) + role-specific polja spremljena
+kao JSON u `details`, umjesto širokog nullable modela. `email` je PK →
+`ON CONFLICT ... DO UPDATE` daje idempotentnu prijavu.
+
+---
+
+## 10. Worker (`worker/index.js`)
+
+Jedan fajl, bez frameworka. Odgovornosti:
+
+1. `POST /api/waitlist` i `POST /api/newsletter` → validacija → `env.DB.prepare(...)`
+2. sve ostalo → `env.ASSETS.fetch(request)` (statički export)
+
+Validacija je **ručno napisana u Workeru** — zod živi samo na klijentu. To je
+namjerno: Worker bundle ostaje sitan, a klijentska i serverska pravila se
+dokumentiraju jedna uz drugu (`lib/waitlist-schema.ts` ↔ `worker/index.js`).
+Ako mijenjaš polja, mijenjaš oba mjesta.
+
+---
+
+## 11. Transactional email (Resend preko fetch)
+
+Nema `resend` npm paketa — Worker zove REST API direktno:
+
+```js
+await fetch("https://api.resend.com/emails", {
+  method: "POST",
+  headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+  body: JSON.stringify({ from: env.RESEND_FROM ?? "pinka <hello@pinka.finance>", to, subject, html }),
 });
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 ```
 
-Schema strategija: **lagana auditing polja** (`ipHash`, `userAgent`, `source`, `createdAt`) + role-specific opcionalna polja u istoj tablici (nullable). Indexi na `role` i `createdAt`.
+Ako `RESEND_API_KEY` nije postavljen, slanje se preskače — prijava svejedno
+uspije. HTML template je inline-styled string; `escapeHtml` helper za svaki
+user-supplied input. Domena mora biti verificirana u Resendu.
 
 ---
 
-## 10. Transactional email (Resend)
+## 12. Deploy — Cloudflare Workers + Static Assets
 
-```ts
-const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+`wrangler.toml`:
+```toml
+name = "pinka-finance-landing"
+main = "worker/index.js"
+compatibility_date = "2025-05-01"
+account_id = "<cloudflare account id>"
+
+assets = { directory = "./out", binding = "ASSETS", not_found_handling = "404-page" }
+
+routes = [ { pattern = "example.tld/*", zone_name = "example.tld" } ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "<db name>"
+database_id = "<db id>"
+
+[observability]
+enabled = true
 ```
-**Dev fallback**: ako `RESEND_API_KEY` nije postavljen, `sendEmail` samo logira u stdout (`console.info`) i vrati `{ skipped: true }`. Nema dev-time ovisnosti o external service-u.
 
-HTML template je inline-styled string (jer email klijenti ne podržavaju moderne CSS-e). `escapeHtml` helper za bilo kakav user-supplied input.
+```bash
+export CLOUDFLARE_ACCOUNT_ID=<account id>
+npm run cf:deploy     # next build → out/ → wrangler deploy
+npx wrangler dev      # local full stack: assets + /api/* + local D1
+```
+
+Napomena: match na `assets` posluži platforma bez pokretanja Workera, pa Worker
+troši invokacije samo na `/api/*`. Ako je domena bila iza Cloudflare Accessa,
+dodavanje rute na Worker preuzme serviranje apexa.
 
 ---
 
-## 11. Deploy A — Vercel
+## 13. Env vars
 
-`vercel.json`:
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
-  "framework": "nextjs",
-  "buildCommand": "npm run build",
-  "installCommand": "npm install",
-  "github": { "silent": false }
-}
-```
-Env vars (UI): `DATABASE_URL`, `RESEND_API_KEY`, `RESEND_FROM`, `NEXT_PUBLIC_SITE_URL`, optional `WAITLIST_NOTIFY_EMAIL`.
-
-DB: Vercel Postgres / Neon / Supabase — `DATABASE_URL` connection string.
-
----
-
-## 12. Deploy B — Docker (Coolify / Dokploy / compose)
-
-**`Dockerfile`** (multi-stage):
-1. `base` (node:20-alpine + libc6-compat + openssl) — apk metadata cached
-2. `deps` — `npm ci --include=dev` s buildkit cache mountom (`/root/.npm`)
-3. `builder` — `npm run build` (= `prisma generate && next build`)
-4. `runner` — non-root `nextjs:1001`, kopira:
-   - `.next/standalone` (server.js bundle)
-   - `.next/static`
-   - `public`
-   - **eksplicitno** Prisma engine + CLI iz `node_modules/.prisma`, `@prisma/client`, `@prisma/engines`, `prisma` + `prisma/` direktorij (nft tracer ne pokupi sve)
-   - `docker/entrypoint.sh`
-
-**Container HEALTHCHECK** — `node -e "require('http').get(...)" ` na `:3000/`.
-
-**`docker/entrypoint.sh`**:
-```sh
-set -e
-[ -z "$DATABASE_URL" ] && { echo FATAL; exit 1; }
-node ./node_modules/prisma/build/index.js db push --skip-generate
-exec node server.js
-```
-Idempotentan boot: schema sync na svakom startu, onda standalone server.
-
-**`docker-compose.yml`** — dva servicea (`postgres:16-alpine` + `web`), Postgres healthcheck (`pg_isready`), `depends_on: condition: service_healthy`, named volume `pinka_pg_data`, `POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}` (fail-fast ako varijabla nije postavljena).
-
-**Coolify flow**: New Resource → Public Repository → auto-detect compose → pick `web` service → set env vars u UI → bind domain → Coolify provisiona Let's Encrypt cert kroz bundled Traefik.
-
----
-
-## 13. Env vars (`.env.example` template)
+Build-time postoji **samo jedna** varijabla; sve tajne su Worker secrets.
 
 ```env
-# Public site config
+# .env.example — build time
 NEXT_PUBLIC_SITE_URL="https://your-domain.tld"
+```
 
-# Database (Postgres)
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/dbname?schema=public"
-
-# Resend transactional email (leave blank in dev → logs to stdout)
-RESEND_API_KEY=""
-RESEND_FROM="brand <hello@your-domain.tld>"
-
-# Optional: server admin notification
-WAITLIST_NOTIFY_EMAIL=""
-
-# Self-host only (used by docker-compose)
-POSTGRES_PASSWORD=""        # openssl rand -base64 32
+```bash
+# runtime — Worker secrets
+wrangler secret put RESEND_API_KEY         # optional — enables confirmation emails
+wrangler secret put WAITLIST_NOTIFY_EMAIL  # optional — admin signup notifications
+# RESEND_FROM ide pod [vars] u wrangler.toml
 ```
 
 ---
@@ -401,29 +415,29 @@ POSTGRES_PASSWORD=""        # openssl rand -base64 32
 4. **Fontovi** u `app/layout.tsx` — `Inter` + `Fraunces` (sans + display serif) ili tvoj izbor (drži `var(--font-sans)` / `var(--font-display)` API)
 5. **Metadata** u `app/layout.tsx` — `title`, `description`, `keywords`, `locale`, JSON-LD `Organization`
 6. **OG image** u `app/opengraph-image.tsx` — copy, gradient stops, brand wordmark
-7. **Sections** u `components/sections/*.tsx` — copy & layout per sekcija; struktura ostaje (`Hero`, `Problem`, `HowItWorks`, `BuiltOn`, `Transparency`, `Roadmap`, `Team`, `FAQ`, `WaitlistSection`, `Footer`) ili svoj set
-8. **Schema** u `prisma/schema.prisma` — preimenuj model (`WaitlistSignup` → svoj), prilagodi role enum i polja
-9. **Zod schema** u `lib/waitlist-schema.ts` — uskladi s Prisma modelom (zadrži `discriminatedUnion` pattern ako imaš više role-ova)
-10. **API rute** — error poruke na svoj jezik
-11. **Email template** u `lib/email.ts` — copy, boje, signature
-12. **Env vars** — kopiraj `.env.example`, generiraj jaku `POSTGRES_PASSWORD` (`openssl rand -base64 32`)
-13. **Vercel region** u `vercel.json` ako nisi u EU
-14. **Domain** binding u Vercelu ili Coolify-u
-15. **`docker-compose.yml`** — prefiksi (`pinka_pg_data` → `tvoj_pg_data`), Postgres user/db ime
+7. **Sections** u `components/sections/*.tsx` — copy & layout per sekcija; struktura ostaje (`Hero`, `Problem`, `HowItWorks`, `BuiltOn`, `Verified`, `Transparency`, `OpenSource`, `Roadmap`, `Team`, `FAQ`, `WaitlistSection`, `Footer`) ili svoj set
+8. **Copy** u `lib/i18n/messages.ts` — HR je izvor istine, EN je tipiziran protiv njega (`Messages = typeof hr`), pa build pukne ako ključ fali u jednom jeziku
+9. **Brojke o naknadama** u `lib/fees.ts` — jedan SSOT; nikad ne hard-kodiraj stopu u copy
+10. **D1 schema** u `d1/schema.sql` — preimenuj tablice, prilagodi polja
+11. **Zod schema** u `lib/waitlist-schema.ts` **i** ručnu validaciju u `worker/index.js` — mijenjaj oba
+12. **Email template** u `worker/index.js` — copy, boje, potpis, impresum
+13. **`wrangler.toml`** — `name`, `account_id`, `routes`, D1 `database_name`/`database_id`
+14. **Worker secrets** — `wrangler secret put RESEND_API_KEY` (+ verificiraj domenu u Resendu)
+15. **`.env.example`** — samo `NEXT_PUBLIC_SITE_URL`
 
-Ne mijenjaš: `Dockerfile`, `entrypoint.sh`, `next.config.mjs` headers, `tsconfig.json`, `postcss.config.mjs`, `lib/db.ts`, `lib/utils.ts`, `components/motion-provider.tsx`, `components/section-reveal.tsx`, `components/ui/*` primitives.
+Ne mijenjaš: `next.config.mjs`, `tsconfig.json`, `postcss.config.mjs`, `lib/utils.ts`, `lib/i18n/index.tsx`, `components/motion-provider.tsx`, `components/section-reveal.tsx`, `components/ui/*` primitives.
 
 ---
 
 ## 16. Bootstrap commands za novi projekt
 
 ```bash
-# 1. Skeniraj postojeći repo kao starting point
+# 1. Novi repo kao starting point
 git clone <new-repo> && cd <new-repo>
 
 # 2. Kopiraj configs/structure iz pinka-finance/landing
-cp -r ../pinka-finance/landing/{app,components,lib,prisma,docker,public} .
-cp ../pinka-finance/landing/{Dockerfile,docker-compose.yml,vercel.json,next.config.mjs} .
+cp -r ../pinka-finance/landing/{app,components,lib,worker,d1,public} .
+cp ../pinka-finance/landing/{next.config.mjs,wrangler.toml} .
 cp ../pinka-finance/landing/{tailwind.config.ts,tsconfig.json,postcss.config.mjs} .
 cp ../pinka-finance/landing/{package.json,.env.example,.gitignore,.nvmrc} .
 
@@ -431,33 +445,31 @@ cp ../pinka-finance/landing/{package.json,.env.example,.gitignore,.nvmrc} .
 rm -rf node_modules package-lock.json
 npm install
 
-# 4. Configure env
-cp .env.example .env   # popuni DATABASE_URL
+# 4. Cloudflare: kreiraj D1 i upiši id u wrangler.toml
+npx wrangler d1 create <db-name>
+npm run cf:d1:init
 
-# 5. DB up
-npm run db:push
-
-# 6. Run
-npm run dev            # http://localhost:3000
-npm run typecheck      # tsc --noEmit
+# 5. Run
+npm run dev            # http://localhost:3000 (bez /api/* — to je Worker)
+npx wrangler dev       # http://localhost:8787 (assets + /api/* + lokalni D1)
+npm run typecheck
 npm run lint
 ```
 
 ---
 
-## 17. Pre-launch quality gates
+## 17. Quality gates prije deploya
 
-Prije prvog merge-a na main:
-- `npm run typecheck` → 0 errors (strict mode)
+- `npm run typecheck` → 0 errors (strict mode); ovo ujedno dokazuje HR/EN paritet copyja
 - `npm run lint` → 0 warnings
-- `npm run build` → produces `.next/standalone`
-- `docker compose up --build` → web zdrav na `:3000`, healthcheck zelen
+- `npm run build` → producira `out/`
+- `npx wrangler dev` → prijava na `/api/waitlist` završi u lokalnom D1
 - `prefers-reduced-motion: reduce` testirati ručno (DevTools → Rendering → Emulate CSS media)
 - Lighthouse (mobile): Performance ≥ 90, Accessibility ≥ 95, SEO = 100
 - OG image preview: opengraph.xyz ili `https://your-domain.tld/opengraph-image`
 - `robots.txt` i `sitemap.xml` accessible
-- Privacy + Terms stranice prisutne i linkane iz footera
+- Privacy + Terms stranice prisutne i linkane iz footera; impresum u footeru
 
 ---
 
-*Last reviewed against: `pinka-finance/landing` @ commit `f0c5440`. Stack je intencionalno konzervativan — sve glavne tech izbore (Next 14 App Router, Prisma + Postgres, Radix + Tailwind, Framer Motion, Resend) možeš držati godinama bez breaking migracija.*
+*Zadnji pregled: `pinka-finance/landing`, kolovoz 2026. — statički export + Cloudflare Worker/D1, bez Prisme, Postgresa, Vercela i Dockera. Stack je intencionalno konzervativan: Next 14 App Router, Radix + Tailwind, Framer Motion, Workers + D1 + Resend.*

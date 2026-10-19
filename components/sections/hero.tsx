@@ -4,7 +4,6 @@ import { ArrowDown, ArrowUpRight, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { PhoneMockup } from "@/components/phone-mockup";
-import { WaitlistDialog } from "@/components/waitlist/waitlist-dialog";
 import { useI18n } from "@/lib/i18n";
 
 export function Hero() {
@@ -65,27 +64,29 @@ export function Hero() {
               {...fade(0.25)}
               className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4"
             >
-              <WaitlistDialog source="primary">
-                <Button size="lg" className="w-full sm:w-auto">
+              {/* The app is live, so the primary CTA opens it; the pilot
+                  waitlist has moved down to its own section. */}
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <a href="https://pinka.io/dashboard/new" target="_blank" rel="noopener noreferrer">
                   <Zap className="h-4 w-4" aria-hidden />
                   {t("hero.cta")}
-                </Button>
-              </WaitlistDialog>
-              <a
-                href="#how"
-                className="inline-flex items-center justify-center gap-1.5 text-base font-medium text-inkSoft hover:text-ink transition-colors focus-ring rounded-md px-2 py-2"
-              >
-                {t("hero.how")}
-                <ArrowDown className="h-4 w-4" aria-hidden />
-              </a>
+                </a>
+              </Button>
               <a
                 href="https://pinka.io"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 text-base font-medium text-teal hover:text-teal-700 transition-colors focus-ring rounded-md px-2 py-2"
               >
-                {t("nav.viewApp")}
+                {t("hero.ctaSecondary")}
                 <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+              <a
+                href="#how"
+                className="inline-flex items-center justify-center gap-1.5 text-base font-medium text-inkSoft hover:text-ink transition-colors focus-ring rounded-md px-2 py-2"
+              >
+                {t("hero.how")}
+                <ArrowDown className="h-4 w-4" aria-hidden />
               </a>
             </motion.div>
 

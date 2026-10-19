@@ -35,14 +35,23 @@ export function Navigation() {
         <a href="#" className="focus-ring rounded-md -m-1 p-1" aria-label={t("nav.homeAria")}>
           <Logo />
         </a>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher />
+          {/* Pilot sign-up is secondary now that the app is public. */}
           <WaitlistDialog source="primary">
-            <Button size="sm">
+            <button
+              type="button"
+              className="hidden sm:inline-flex items-center rounded-md px-2 py-1.5 text-sm font-medium text-inkSoft hover:text-ink transition-colors focus-ring"
+            >
+              {t("nav.pilot")}
+            </button>
+          </WaitlistDialog>
+          <Button asChild size="sm">
+            <a href="https://pinka.io" target="_blank" rel="noopener noreferrer">
               <span className="hidden sm:inline">{t("nav.cta")}</span>
               <span className="sm:hidden">{t("nav.ctaShort")}</span>
-            </Button>
-          </WaitlistDialog>
+            </a>
+          </Button>
         </div>
       </nav>
     </header>

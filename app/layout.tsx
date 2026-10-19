@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s · pinka",
   },
   description:
-    "Pinka je onchain platforma za grupno financiranje. Spaja SEPA Instant i Monerium EURe pa podržavatelji uplate skenom, a kreatori, udruge i timovi primaju sredstva izravno — bez kartičnih provizija, bez čekanja.",
+    "Pinka je onchain platforma za grupno financiranje, živa na pinka.io. Spaja SEPA Instant i Monerium EURe pa podržavatelji uplate skenom, a kreatori, udruge i timovi primaju sredstva izravno — bez kartičnih provizija, bez čekanja.",
   keywords: [
     "crowdfunding",
     "onchain crowdfunding",

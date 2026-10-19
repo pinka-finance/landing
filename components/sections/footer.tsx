@@ -16,7 +16,7 @@ export function Footer() {
   return (
     <footer className="bg-ink text-cream/85">
       <div className="container-content py-16 sm:py-20">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
           <div className="max-w-md">
             <Logo variant="light" />
             <p className="mt-4 text-cream/70 leading-relaxed">{t("footer.tagline")}</p>
@@ -24,24 +24,44 @@ export function Footer() {
             <NewsletterForm />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
             <FooterCol
               title={t("footer.colProduct")}
               links={[
+                { label: t("footer.linkApp"), href: "https://pinka.io", external: true },
                 { label: t("footer.linkHow"), href: "#how" },
                 { label: t("footer.linkPodcast"), href: "#podcast" },
                 { label: t("footer.linkFootball"), href: "#nogomet" },
+                { label: t("footer.linkVerified"), href: "#provjereno" },
                 { label: t("footer.linkTech"), href: "#built-on" },
+                { label: t("footer.linkOpenSource"), href: "#otvoreni-kod" },
                 { label: t("footer.linkRoadmap"), href: "#roadmap" },
                 { label: t("footer.linkFaq"), href: "#faq" },
+              ]}
+            />
+            {/* Cross-links to the rest of the ITalk product family — the same
+                strip mpt.hr and airkuna.com carry. */}
+            <FooterCol
+              title={t("footer.colFamily")}
+              links={[
+                { label: "mpt.hr", href: "https://mpt.hr", external: true },
+                { label: "airkuna.com", href: "https://airkuna.com", external: true },
+                { label: "airkuna.org", href: "https://airkuna.org", external: true },
+                { label: "domovina.ai", href: "https://domovina.ai", external: true },
+                { label: "italk.hr", href: "https://italk.hr", external: true },
               ]}
             />
             <FooterCol
               title={t("footer.colResources")}
               links={[
+                { label: t("footer.linkDonations"), href: "/tko-smije-primati-donacije" },
                 { label: t("footer.linkPrivacy"), href: "/privacy" },
                 { label: t("footer.linkTerms"), href: "/terms" },
-                { label: t("footer.linkSecurity"), href: "https://github.com/pinka-finance" },
+                {
+                  label: t("footer.linkSecurity"),
+                  href: "https://github.com/pinka-finance",
+                  external: true,
+                },
               ]}
             />
             <div>
@@ -82,9 +102,14 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 border-t border-cream/10 pt-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-xs text-cream/55">
+        <div className="mt-14 border-t border-cream/10 pt-6 space-y-4 text-xs text-cream/55">
+          {/* Imprint mirrors mpt.hr verbatim — same legal entity, same details. */}
+          <p className="leading-relaxed">
+            <span className="text-cream/80">{t("footer.imprintLead")}</span>{" "}
+            {t("footer.imprint")}
+          </p>
+          <p className="leading-relaxed">{t("footer.legalNote")}</p>
           <p>{t("footer.copyright", { year: new Date().getFullYear() })}</p>
-          <p>{t("footer.prelaunch")}</p>
         </div>
       </div>
     </footer>
@@ -96,7 +121,7 @@ function FooterCol({
   links,
 }: {
   title: string;
-  links: { label: string; href: string }[];
+  links: { label: string; href: string; external?: boolean }[];
 }) {
   return (
     <div>
@@ -106,6 +131,9 @@ function FooterCol({
           <li key={l.label}>
             <a
               href={l.href}
+              {...(l.external
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
               className="text-cream/85 hover:text-cream transition-colors focus-ring rounded-sm"
             >
               {l.label}

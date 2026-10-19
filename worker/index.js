@@ -120,11 +120,11 @@ function confirmationEmail(name) {
   <div style="max-width:560px;margin:0 auto;padding:48px 24px;">
     <div style="font-family:Georgia,serif;font-size:28px;letter-spacing:-0.01em;color:#E85D5D;margin-bottom:8px;">pinka</div>
     <h1 style="font-family:Georgia,serif;font-size:28px;line-height:1.2;margin:24px 0 8px;">${greeting}</h1>
-    <p style="font-size:16px;line-height:1.6;color:#3A3A3A;margin:0 0 16px;">Hvala što si se pridružio listi čekanja. Zabilježili smo te i javit ćemo se čim budemo spremni za prve pilot korisnike.</p>
-    <p style="font-size:16px;line-height:1.6;color:#3A3A3A;margin:0 0 16px;">Pinka je onchain platforma za grupno financiranje — spaja SEPA Instant i Monerium EURe pa podržavatelji uplate skenom, a kreatori, udruge i timovi primaju sredstva izravno, bez kartičnih provizija i bez čekanja.</p>
-    <p style="font-size:16px;line-height:1.6;color:#3A3A3A;margin:0 0 24px;">U međuvremenu, ako imaš pitanja ili ideje, samo odgovori na ovaj e-mail.</p>
+    <p style="font-size:16px;line-height:1.6;color:#3A3A3A;margin:0 0 16px;">Hvala na prijavi u pilot program. Zabilježili smo te i javit ćemo se u roku od par dana kako bismo dogovorili postavljanje tvoje prve kampanje.</p>
+    <p style="font-size:16px;line-height:1.6;color:#3A3A3A;margin:0 0 16px;">Ne moraš čekati nas — aplikacija je već živa na <a href="https://pinka.io" style="color:#E85D5D;">pinka.io</a>. Prijaviš se e-Osobnom i kampanju možeš pokrenuti odmah; pilot samo znači da to prođemo zajedno.</p>
+    <p style="font-size:16px;line-height:1.6;color:#3A3A3A;margin:0 0 24px;">Ako imaš pitanja ili ideje, samo odgovori na ovaj e-mail.</p>
     <hr style="border:none;border-top:1px solid rgba(26,26,26,0.12);margin:32px 0;" />
-    <p style="font-size:13px;line-height:1.5;color:#6B6B6B;margin:0;">pinka.finance · Made in Croatia 🇭🇷</p>
+    <p style="font-size:13px;line-height:1.5;color:#6B6B6B;margin:0;">pinka.finance · proizvod tvrtke ITalk d.o.o., Zagreb</p>
   </div></body></html>`;
 }
 
@@ -158,7 +158,7 @@ async function handleWaitlist(req, env) {
   // Best-effort emails — never fail the request on email errors.
   await sendEmail(env, {
     to: value.email,
-    subject: "Hvala — pridružio si se pinka listi čekanja",
+    subject: "Hvala — zaprimili smo tvoju prijavu u pinka pilot",
     html: confirmationEmail(value.name ? escapeHtml(value.name) : null),
   });
   if (env.WAITLIST_NOTIFY_EMAIL) {
