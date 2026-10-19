@@ -1,6 +1,8 @@
 name = "pinka-finance-landing"
 main = "worker/index.js"
 compatibility_date = "2025-05-01"
+# pinka.finance nije produžen (2026-10), pa landing ostaje dostupan i na pinka-finance-landing.d-o-m.workers.dev
+workers_dev = true
 account_id = "7dc7167b7e2e00923bfa7cd697df14e4"
 
 # Serve the static Next.js export. Matching assets are served by the platform
